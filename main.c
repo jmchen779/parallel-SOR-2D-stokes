@@ -1,19 +1,9 @@
 #include <stdio.h>
+#include "SOR.h"
 #include <stdlib.h>
 #include <omp.h>
+#include <stdbool.h>
 
-double compute_u_residual(double* u, int N, int i);
-double compute_v_residual(double* v, int N, int i);
-double compute_P_residual(double* P, int N, int i);
-double compute_u_upper_boundary_residual(double* u, int N, int i);
-double compute_u_lower_boundary_residual(double* u, int N, int i);
-double compute_u_left_boundary_residual(double* u, int N, int i);
-double compute_u_right_boundary_residual(double* u, int N, int i);
-double compute_v_left_boundary_residual(double* v, int N, int i);
-double compute_v_right_boundary_residual(double* v, int N, int i);
-double compute_P_left_boundary_residual(double* p, int N, int i);
-double compute_P_upper_boundary_residual(double* p, int N, int i);
-double compute_P_lower_boundary_residual(double* p, int N, int i);
 
 //a program that uses SOR to numerically solvethe stokes flow equations, which describe a fluid which is highly
 //viscous or slowly moving. The program takes command line arguments of N (grid size), k (number of threads)
@@ -54,13 +44,13 @@ int main(int argc, char *argv[]){
     {
     while((l < num_iterations) || (residual_u > tol && residual_v > tol && residual_P > tol)){
         //red cells residual calculation, also updates cells
-        residual_u = compute_u_residual(u, N, 0);
-        residual_v = compute_v_residual(v, N, 0);
-        residual_P = compute_P_residual(p, N, 0);
+        residual_u = compute_u_residual(u, N, false);
+        residual_v = compute_v_residual(v, N, false);
+        residual_P = compute_P_residual(p, N, false);
         //black cell residual calculation, also updates cells
-        residual_u_black = compute_u_residual(u, N, 1);
-        residual_v_black = compute_v_residual(v, N, 1);
-        residual_P_black = compute_P_residual(p, N, 1);
+        residual_u_black = compute_u_residual(u, N, true);
+        residual_v_black = compute_v_residual(v, N, true);
+        residual_P_black = compute_P_residual(p, N, true);
         //maybe remove these, and update in the compute residuals methods
         #pragma omp single
         {
